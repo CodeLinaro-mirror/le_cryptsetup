@@ -1256,6 +1256,20 @@ int reencrypt_luks1(const char *device)
 	if ((r = initialize_context(rc, device)))
 		goto out;
 
+	/* With --keep-key data area is not processed, only header can change. */
+	if (ARG_SET(OPT_KEEP_KEY_ID)) {
+		r = -EINVAL;
+		if (rc->in_progress) {
+			log_err(_("Option --keep-key cannot be used to resume interrupted reencryption."));
+			goto out;
+		}
+		if (rc->reencrypt_mode != REENCRYPT || ARG_SET(OPT_CIPHER_ID) ||
+		    ARG_SET(OPT_REDUCE_DEVICE_SIZE_ID)) {
+			log_err(_("Option --keep-key can be used only with --hash, --iter-time or --pbkdf-force-iterations."));
+			goto out;
+		}
+	}
+
 	log_dbg("Running reencryption.");
 
 	if (!rc->in_progress) {
