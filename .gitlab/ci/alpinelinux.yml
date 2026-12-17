@@ -34,7 +34,12 @@ test-main-commit-job-alpinelinux:
   script:
     - make -j
     - make -j -C tests check-programs
-    - sudo -E make check
+    # DEBUG: run only verity-compat-test in a loop until it fails
+    - |
+      for i in $(seq 1 100); do
+        echo "DEBUG: verity-compat-test run $i"
+        sudo -E make -C tests check TESTS="verity-compat-test" || exit 1
+      done
 
 test-mergerq-job-alpinelinux:
   extends:
@@ -55,4 +60,9 @@ test-mergerq-job-alpinelinux:
   script:
     - make -j
     - make -j -C tests check-programs
-    - sudo -E make check
+    # DEBUG: run only verity-compat-test in a loop until it fails
+    - |
+      for i in $(seq 1 100); do
+        echo "DEBUG: verity-compat-test run $i"
+        sudo -E make -C tests check TESTS="verity-compat-test" || exit 1
+      done
